@@ -3,29 +3,21 @@ const server = express();
 
 server.use(express.json());
 
-const myLogger = function (req, res, next) {
-    console.log("logged");
-    console.log(req.method);
-    
-};
 
-server.use(myLogger);
+let listOfTodos = [] 
 
-
-/* let ListOfTodos = [] */ 
-
-/* server.post("/todos", (req, res) => {
+server.post("/todos", (req, res) => {
     const id = req.body.id;
     const todo = req.body.todo;
 
     console.log(req.body);
-}) */
+})
 
 
 
 
 server.get("/todos", (req, res) => {
-    res.send("ListOfTodos");
+    res.send("listOfTodos");
 } )
 
 server.listen(3000, () => {
