@@ -1,84 +1,104 @@
-const express = require("express")
+const express = require("express");
+const zod = require("zod");
+
 const server = express();
+const todoSchema = zod.object({
+    _id: zod.int().min(1).max(10),
+    title: zod.string().min(3).max(13),
+    description: zod.string().min(5).max(100),
+    completed: zod.boolean()
+})
 
 server.use(express.json());
-
 listOfTodos = []
 
-server.post("/todos", (req, res) => {
-    try {
-        listOfTodos.push(req.body);
-
-        res.status(201).json({
-            success: true, 
-            message: "a new todo created", 
-            data: []
-        })
-    }catch (error) {
-        res.status(201).json({
-            success: false, 
-            message: "server issue while creating a new todo", 
-            data: [error]
-        })
-    }
-})
-
-server.put("/todos/:index", (req, res) => {
-    try {
-        const index = req.params.index;
-        const {description} = req.body
-
-        listOfTodos[index] = { 
-            description
-        };
-
-        res.status(202).json({
-            success: true, 
-            message: "updated a todo", 
-            data: listOfTodos[index]
-        })
-    }catch (err) {
-        res.status(500).json({
-            success: false, 
-            message: "server issue while updating a todo", 
-            data: [err]
-        })
-    }
-})
-
 server.get("/todos", (req, res) => {
-    try{
+    try {
         res.status(200).json({
             success: true,
             message: "fetched all todos", 
             data: listOfTodos
         })
-    } catch (err) {
+    } catch (err){
+        res.status(500).json({
+            success: false,
+            message: "issues while fetching the todos",
+            data: [err]
+        })
+    }
+}) 
+
+server.post("/todos", (req, res) => {
+    try{
+        const result = todoSchema.safeParse(req.body);
+        if(!result.success){
+            return res.status(400).json({
+                success: false,
+                message: "invalid input",
+                errors: result.error.issues 
+            })
+        }
+        const validatedInput = result.data
+        listOfTodos.push(validatedInput);
+
+        res.status(201).json({
+            success: true, 
+            message: "todo added", 
+        })
+    } catch(err){
+        res.send(500).json({
+            success: true, 
+            message: "issue while adding a todo",
+            data:[err]
+        })
+    }
+})
+
+server.put("/todos/:index", (req, res)=> {
+    try{
+        const index = req.params.index;
+        const {_id, title, description } = req.body;
+        //extracted the parameters and the index how exactly to edit it ? 
+
+        listOfTodos[index] = {
+            _id,
+            title, 
+            description
+        }
+
+        res.status(200).json({
+            success: true, 
+            message: "edited the todo",
+            data: listOfTodos[index]
+        })
+
+    }catch (err){
         res.status(500).json({
             success: false, 
-            message: "issue while fetching all the todos",
+            message: "issue while edited the todo",
             data: [err]
         })
     }
 })
 
-server.delete("/todos/:index", (req, res) => {
-    try{
+server.delete("/todos/:index", (req, res)=> {
+    try {
         const index = req.params.index;
         const deleteTodo = listOfTodos.splice(index, 1)[0];
-
         res.status(200).json({
-            success: true,
-            message: "deleted a todo"
+            success: true, 
+            message: "deleted a todo",
+            data: deleteTodo
         })
     } catch (err) {
         res.status(500).json({
-            success: falsk,
-            message: "server crash"
+            success: false, 
+            message: "issue while deleting the todo",
+            data: [err]
         })
     }
 })
 
 server.listen(3000, () => {
-    console.log("server up and running")
-}) 
+    console.log('server up and running')
+})
