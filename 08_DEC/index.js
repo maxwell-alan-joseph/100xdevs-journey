@@ -1,3 +1,4 @@
+const e = require('express');
 const express = require('express');
 const server = express();
 
@@ -23,6 +24,31 @@ server.post("/todos", (req, res) => {
     }
 })
 
+server.put("/todos/:id", (req, res) => {
+    try {
+        const index = req.params.id;
+        const {id, description } = req.body;
+
+        listOfTodos[index] = {
+            id,
+            description
+        }
+
+        res.status(202).json({
+            success: true, 
+            message: "todo has been updated", 
+            data: listOfTodos[index]
+        })
+    } catch(error) {
+        res.status(500).json({
+            success: false, 
+            message: "issue with the server", 
+            data: [error]
+        })
+    }
+})
+
+
 server.get("/todos", (req, res) => {
    try{
     res.status(200).json ({
@@ -39,7 +65,6 @@ server.get("/todos", (req, res) => {
    }
    
 })
-
 
 
 server.listen(3000, ()=> {
