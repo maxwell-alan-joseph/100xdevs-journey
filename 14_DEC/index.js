@@ -5,6 +5,7 @@ const app = express();
 app.use(express.json());
 
 let listOfTodos = [];
+
 app.get("/todo", (req, res) => {
     try {
         res.status(200).json({
@@ -64,6 +65,25 @@ app.put("/todo/:index", (req, res) => {
             success: false, 
             message: "server issue while editing the todo",
             
+        })
+    }
+})
+
+app.delete("/todo/:index", (req, res) => {
+    try {
+        const index = req.params.index;
+        const deleteTodo = listOfTodos.splice(index, 1)[0];
+        
+        res.status(200).json({
+            success: true, 
+            message: "delete a todo", 
+            data: deleteTodo
+        })
+    } catch (err) {
+        console.error("server error : " + err ) 
+        res.status(500).json({
+            success: false, 
+            message: "server issue while deleting"
         })
     }
 })
