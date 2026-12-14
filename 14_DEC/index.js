@@ -1,10 +1,28 @@
 import { listen } from "bun";
 import express from "express";
-import { success } from "zod";
+import { memoizer, success } from "zod";
 const app = express();
 app.use(express.json());
 
 let listOfTodos = [];
+app.get("/todo", (req, res) => {
+    try {
+        res.status(200).json({
+            success: true, 
+            message: "fetched all the todos",
+            data: listOfTodos
+        })
+    }
+    catch (err) {
+
+        console.error("Error fetching todos:", err);
+
+        res.status(500).json({
+            success: false,
+            message: "server issues while fetching the todos",
+        })
+    }
+})
 
 app.post("/todo", (req, res) => {
     try {
@@ -26,21 +44,26 @@ app.post("/todo", (req, res) => {
     }
 })
 
-app.get("/todo", (req, res) => {
+app.put("/todo/:index", (req, res) => {
     try {
+        const index = req.params.index;
+        const {_id, title, description} = req.body;
+
+        listOfTodos[index] = {
+            _id, title, description
+        }
+    
         res.status(200).json({
             success: true, 
-            message: "fetched all the todos",
-            data: listOfTodos
+            message: "edited the todo",
+            data: listOfTodos[index]
         })
-    }
-    catch (err) {
-
-        console.error("Error fetching todos:", err);
-
+    } catch (err) {
+        console.error("server error: " + err);
         res.status(500).json({
-            success: false,
-            message: "server issues while fetching the todos",
+            success: false, 
+            message: "server issue while editing the todo",
+            
         })
     }
 })
