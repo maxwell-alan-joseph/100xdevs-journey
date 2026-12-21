@@ -1,14 +1,14 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const dbSchema = new mongoose.Schema({
     name: {type: String, required: true},
-    email: {type: String, required: true, uniqe: true},
+    email: {type: String, required: true, unique: true},
     passwordHash: {type: String, required: true},
     roles: {
         type: String,
-        enums: ["student", "admin"],
-        default: true
+        enum: ["student", "admin"],
+        default: "student" 
     }
 })
 
-export const User = mongoose.model("User", dbSchema);
+export const dbModel = mongoose.model ("dbModel", dbSchema);
